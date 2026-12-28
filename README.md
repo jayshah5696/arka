@@ -50,6 +50,14 @@ Previews support length, canary, repetition, sentence variance, heuristic langua
 
 Studio listens on loopback. Keep the printed link private. Anyone with the link and local access can read project data and run configs with your account's permissions. Use trusted configs only. Runs can write outside the project and call paid providers. Use `--no-open` to print the link without opening a browser.
 
+### Try the agent prototype offline
+
+Download [arka-agent.html](docs/prototypes/arka-agent.html) and open it in a browser. This standalone demo simulates chats and runs with sample data. It runs separately from `arka view`, makes no model calls and resets when you reload the page.
+
+1. Choose **New thread** and send `Set length to 24`.
+2. Open **YAML** to check `min_response_chars`, then send `/inspect` to see which replies the filter drops.
+3. Send `/trial` and switch threads. Each thread keeps its own draft while the simulated runs continue.
+
 ## How It Works
 
 ```mermaid

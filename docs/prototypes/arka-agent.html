@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arka Studio · Agent workspace</title>
+<style>
+:root {
+  --ink:#182f30; --dim:#56706d; --line:#dce5e1; --petrol:#11292b;
+  --green:#006e56; --mint:#dff7ee; --sea:#72e8bd; --sheet:#fff; --wash:#f5f8f7;
+  --ui:var(--font-sans,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif);
+  --mono:var(--font-mono,"SFMono-Regular",Consolas,monospace);
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 var(--ui);color:var(--ink);color-scheme:light}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:550;border-radius:7px}
+button:hover{background:#e8f0ed}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #28b598;outline-offset:1px}
+button:disabled{opacity:.5;cursor:default}
+svg{display:block;width:17px;height:17px;flex:none}
+strong,b{font-weight:640}
+code,pre,.num{font:12px/1.65 var(--mono);font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:9px}.grow{flex:1;min-width:0}
+.small,small{font-size:12px;color:var(--dim)}.caps{font-size:10px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase}
+.good{color:var(--green)}.soft{background:var(--mint);color:var(--green);border-radius:5px;padding:2px 6px;font-size:12px;font-weight:600}
+.ellipsis{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.btn{padding:7px 12px;border:1px solid #cfdcd7;background:white;font-size:13px}
+.solid,.solid:hover{background:var(--green);color:white;border-color:var(--green)}.solid:hover{filter:brightness(1.12)}
+.icon{width:32px;height:32px}
+header{height:54px;background:var(--petrol);color:#effcf8;padding:0 18px}
+header .brand{font-size:23px;letter-spacing:-1px;font-weight:650;gap:6px}
+.brand svg{width:25px;height:25px;color:var(--sea)}.brand small{color:#a7c3bf;margin:5px 0 0 3px}
+header .project{border-left:1px solid #426061;padding-left:18px;margin-left:9px;font-weight:500;font-size:13px}
+.demo{font:11px var(--mono);color:#b9d0cd;white-space:nowrap}
+header button:hover,aside button:hover{background:#244244}
+.status{color:var(--sea);font-size:12px;white-space:nowrap;padding:6px}
+.dot{width:7px;height:7px;background:currentColor;border-radius:50%;display:inline-block;flex:none}
+#layout{display:grid;grid-template-columns:clamp(200px,17%,272px) minmax(0,1fr) clamp(360px,32%,540px);height:752px;position:relative;isolation:isolate}
+aside{background:var(--petrol);color:#dfedeb;display:flex;flex-direction:column;gap:12px;padding:14px;min-height:0}
+aside .caps{color:#8fadaa;padding:12px 9px 0}aside .create{width:100%;border:1px solid #3e5c5d;background:#203c3d;height:37px}
+aside .create:hover{background:#315657}
+#threads{overflow:auto;min-height:0;flex:1}
+.thread{width:100%;text-align:left;gap:11px;justify-content:flex-start;padding:11px 9px;font-size:13px;margin-bottom:3px}
+.thread small{display:block;color:#a4bfbc;margin-top:3px;font-weight:400;font-size:11px}
+.thread.active{background:#204b46;color:white;box-shadow:inset 3px 0 var(--sea)}
+.thread svg{color:#95b5b0;width:15px}
+.running{color:var(--sea)}.running svg{color:inherit}
+aside footer{font-size:12px;color:#b6cfcc;padding:14px 6px 0;border-top:1px solid #2d4748}
+main,.chat{min-width:0;display:flex;flex-direction:column;background:white;min-height:0}
+.top{min-height:57px;border-bottom:1px solid var(--line);padding:0 20px}
+.top b{letter-spacing:-.2px}.top .btn{white-space:nowrap}
+.tabs{padding:0 20px;gap:20px;border-bottom:1px solid var(--line);min-height:40px}
+.tabs button{height:40px;position:relative;border-radius:0;font-size:13px;color:var(--dim)}
+.tabs button:hover,.tabs .active{color:var(--green);background:none}.tabs .active:after{content:"";height:2px;background:var(--green);position:absolute;inset:auto 0 -1px}
+#canvas{overflow:auto;flex:1;background:var(--wash);padding:22px clamp(18px,2.4vw,48px)}
+.metrics{display:flex;gap:6px;justify-content:space-between;margin:0 auto 20px;max-width:660px}
+.metrics strong{display:block;font-size:24px;letter-spacing:-.8px;font-weight:600;font-variant-numeric:tabular-nums}
+.metrics .small{display:block}.metrics .good{color:var(--green)}
+.stage{position:relative;background:white;border:1px solid #d4e0dd;box-shadow:0 2px 3px #1f3b3506;border-radius:11px;padding:13px 16px;max-width:660px;margin:auto}
+.stage+.stage{margin-top:22px}
+.stage+.stage:before{content:"";position:absolute;top:-23px;height:22px;border-left:1.5px solid #87a49e;left:33px}
+.stage+.stage:after{content:"";width:6px;height:6px;border:solid #76988f;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);position:absolute;top:-12px;left:30px}
+.node,.avatar{display:grid;place-items:center;width:35px;height:35px;border-radius:9px;background:#e8f1fb;color:#365f8a;flex:none}
+.stage .row{gap:12px}.stage b{font-size:14px}.stage small{display:block}
+.stage.selected{border-color:#1a967b;box-shadow:0 0 0 3px #12997311}
+.selected .node{background:var(--mint);color:var(--green)}.lavender{background:#eeeafb;color:#655592}.sand{background:#f8efde;color:#926530}
+.range{border-top:1px solid var(--line);margin-top:13px;padding-top:13px}
+.count{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.hist{height:54px;display:flex;align-items:end;gap:3px;margin:12px 0 3px}
+.hist i{flex:1;background:#59b99d;border-radius:2px 2px 0 0}
+input[type=range]{width:100%;margin:0;accent-color:var(--green);cursor:ew-resize}
+input[type=number]{width:62px;padding:4px;border-radius:6px;border:1px solid #9abbaf;background:var(--wash);text-align:center;font:13px var(--mono)}
+.chat{border-left:1px solid var(--line)}
+.avatar{background:var(--petrol);color:var(--sea);width:27px;height:27px;border-radius:8px}
+#history{flex:1;padding:18px 20px;overflow:auto;overflow-wrap:anywhere}
+.question{width:fit-content;max-width:92%;margin:0 0 20px auto;padding:12px 15px;background:#e7f2ee;border-radius:14px 14px 3px 14px;white-space:pre-wrap}
+.reply{margin:0 0 16px}.reply p{margin:9px 0 12px}
+.tool{color:var(--dim);font:12px var(--mono);margin-top:9px;gap:8px}.tool svg{color:var(--green);width:15px}
+.diff,.card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white;margin:12px auto;padding:14px}
+.diff{padding:0}.diff>*{display:block;padding:6px 12px}.diff div{padding:10px 12px}
+.removed{color:#944841;background:#fff0ed}.added{color:var(--green);background:#e2f6ed}
+#composer{padding:0 16px 13px}
+.write{border:1px solid #b9cbc5;box-shadow:0 2px 5px #192f2a0c;border-radius:13px;padding:10px 11px}
+.write:focus-within{border-color:#23967b}
+textarea{resize:none;display:block;border:0;width:100%;padding:2px;background:none;height:58px}
+textarea:focus-visible{outline:none}
+.hint{text-align:center;color:var(--dim);font-size:11px;margin-top:7px}
+.bottom{border-top:1px solid var(--line);padding:10px 20px;font-size:12px;min-height:44px;color:var(--dim)}
+.bottom button{color:var(--green);padding:3px 7px}
+.card{max-width:660px}.card:first-child{margin-top:0}
+.card h3{font-size:15px;margin:2px 0 12px}.card p{margin:9px 0}
+pre{white-space:pre-wrap;word-break:break-word;color:#21584e}
+.track{height:6px;border-radius:6px;background:#dcebe7;margin:8px 0;overflow:hidden}
+.track i{background:var(--green);height:100%;display:block}
+.skill{width:100%;text-align:left;display:block;padding:10px 6px}.skill small{display:block}
+.menu,.mobile,#scrim{display:none}
+.diff .row{display:flex}.thread .running svg{color:var(--sea)}
+@media(max-width:1030px){
+ #layout{grid-template-columns:minmax(0,1fr) 42%}
+ aside{position:absolute;inset:0 auto 0 0;width:244px;z-index:2;display:none}
+ .menu{display:inline-flex}#layout.open aside{display:flex}
+ #layout.open #scrim{display:block;position:absolute;inset:0;z-index:1;background:#11292b66;border-radius:0}
+ .top,.tabs,.bottom{padding-inline:13px}.stage{padding:12px}
+ #history{padding:16px 13px}#composer{padding:0 10px 10px}
+ .tabs{gap:15px}.stage .row{gap:7px}.stage b{font-size:13px}
+ .chat{font-size:13px}.metrics strong{font-size:21px}
+}
+@media(max-width:800px){
+ .wide{display:none}header{padding:0 9px}.stage .num,.diff code{font-size:11px}
+ .tabs button svg{display:none}.btn{padding:7px 9px}.top{gap:6px}
+}
+@media(max-width:670px){
+ #layout{grid-template-columns:100%;height:735px}
+ .mobile{display:flex;background:var(--petrol);padding:0 10px 9px;gap:6px;color:#a6c8c2}
+ .mobile button{padding:7px;flex:1;font-size:13px}.mobile .active{background:#234944;color:var(--sea)}
+ .mobile button:hover{background:#284647}
+ #layout:not(.talk) .chat,#layout.talk main,header .project{display:none}
+ .chat{border:0}.brand small{display:none}
+ #canvas{padding:16px 12px}.demo{font-size:10px}.metrics strong{font-size:19px}
+}
+@media(max-width:380px){.node{width:29px;height:29px}.stage{padding:11px 8px}.stage small{font-size:11px}.stage .count{font-size:12px}.tabs{gap:12px}.top{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="row">
+  <button class="menu icon" aria-label="Threads" data-act="menu"></button>
+  <span class="brand row"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 24 14 3l12 21H12l5-9"/></svg>arka<small class="caps">Studio</small></span>
+  <span class="project ellipsis">support-sft</span>
+  <span class="grow"></span><button class="status" data-act="running"></button><span class="demo">Offline demo</span>
+</header>
+<nav class="mobile"><button data-act="work" class="active">Workspace</button><button data-act="talk">Agent</button></nav>
+<div id="layout">
+ <button id="scrim" aria-label="Close threads" data-act="menu"></button>
+ <aside>
+  <button class="create" data-act="new">＋ New thread</button>
+  <div class="caps">Threads</div>
+  <div id="threads"></div>
+  <footer class="row"><span class="dot running"></span>Local workspace</footer>
+ </aside>
+ <main>
+  <div id="file" class="row top"></div>
+  <nav class="tabs row"></nav>
+  <div id="canvas"></div>
+  <div class="bottom row"></div>
+ </main>
+ <section class="chat">
+  <div class="row top" id="title"></div>
+  <div id="history" aria-live="polite"></div>
+  <form id="composer">
+   <div class="write">
+    <textarea aria-label="Message Arka" placeholder="Ask Arka to edit or run…"></textarea>
+    <div class="row"><button type="button" class="btn" data-act="skills">/ Skills</button><span class="grow"></span><span class="small">Arka Agent</span><button type="submit" aria-label="Send message" class="solid icon"></button></div>
+   </div>
+   <div class="hint">Simulated tools · Resets on reload</div>
+  </form>
+ </section>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const paths={
+  menu:'M3 5h18M3 12h18M3 19h18',
+  send:'M12 20V4m-7 7 7-7 7 7',
+  agent:'M12 2c0 7-3 10-10 10 7 0 10 3 10 10 0-7 3-10 10-10-7 0-10-3-10-10Z',
+  check:'M4 12l5 5L20 6', chat:'M4 4h16v13H9l-5 4Z',
+  data:'M3 6c0-5 18-5 18 0s-18 5-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0',
+  dedup:'M8 8h13v13H8zM16 5V3H3v13h2',
+  filter:'M3 4h18l-7 9v6l-4 2v-8Z',
+  export:'M12 4v12m-5-5 5 5 5-5M3 15v5h18v-5',
+  Pipeline:'M3 4h7v6H3zM14 14h7v6h-7zM6 10v7h8',
+  YAML:'M8 6l-6 6 6 6M16 6l6 6-6 6',
+  Records:'M3 4h18v16H3zM3 10h18M3 15h18M10 4v16',
+  Runs:'M3 12h4l3-8 4 16 3-8h4',
+  play:'M6 4l13 8-13 8Z',stop:'M5 5h14v14H5Z',
+  file:'M5 2h9l5 5v15H5zM14 2v6h5M9 13h6M9 17h6',
+  undo:'M4 10h11a5 5 0 0 1 0 10h-4M9 5l-5 5 5 5'
+};
+function icon(k){return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[k]}"/></svg>`}
+function safe(v){return String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
+function btn(action,label,cls='btn'){return `<button data-act="${action}" class="${cls}">${label}</button>`}
+const fmt=n=>n.toLocaleString('en-US');
+const bins=[10,16,26,34,37,42,55,79,89,70,94,100,81,75,70,60,50,49,52,50,48,29,33,34,25,24,20,16,13,14,10,9];
+// Two-character buckets, with longer replies outside the adjustable range.
+const kept=n=>9672-bins.slice(0,Math.floor(n/2)).reduce((a,b)=>a+b*2,0)-(n%2?bins[Math.floor(n/2)]:0);
+const pct=n=>(kept(n)/100).toFixed(1)+'%';
+const avatar=`<span class="avatar">${icon('agent')}</span>`;
+const user=text=>`<div class="question">${safe(text)}</div>`;
+const reply=body=>`<div class="reply"><div class="row">${avatar}<b>Arka</b></div>${body}</div>`;
+const tool=text=>`<div class="tool row">${icon('check')}${text}</div>`;
+function change(from,to){
+  const delta=kept(to)-kept(from);
+  return reply(`${tool('inspect_run · baseline')}${tool('edit_pipeline · length')}${tool('preview_stage · 10,000 rows')}
+    <div class="diff"><div class="row">${icon('file')}<b>support.yaml</b></div>
+    <code class="removed">− min_response_chars: ${from}</code><code class="added">+ min_response_chars: ${to}</code></div>
+    <p>At ${to} characters, <b>${fmt(kept(to))} replies</b> survive. That’s ${fmt(Math.abs(delta))} ${delta>0?'more':'fewer'} than before. Check the short replies before committing to a full run.</p>
+    <div class="row">${btn('Records','View records')}${btn('Runs','View runs')}</div>`);
+}
+let serial=42;
+function make(title,n){
+  return {title,n,tab:'Pipeline',past:[],message:'',history:'',runs:[],skills:false};
+}
+function run(t,start=0){
+  const r={id:++serial,n:t.n,progress:start,status:'Running'};
+  t.runs.unshift(r);
+  t.history+=reply(tool('start_run · #'+r.id+' · '+r.n+' chars')+'<p>'+btn('Runs','View runs')+'</p>');
+}
+let active=make('Improve retention',16);
+const threads=[active,make('Inspect short replies',26),make('Strict filter trial',54),make('Baseline export',40)];
+active.past=[40];
+active.history=user('Keep at least 90% of support replies. Show me what changes before running.')+change(40,16);
+threads[1].history=user('Try a 26 character minimum and run it.');
+threads[2].history=user('Run a stricter filter at 54 characters.');
+run(threads[1],32);run(threads[2],8);
+threads[3].history=user('Export the baseline.')+reply(tool('export · '+fmt(kept(40))+' rows')+'<p>Baseline ready in thread-4.jsonl.</p>');
+threads[3].runs=[{id:42,n:40,progress:100,status:'Complete'}];
+function current(t=active){return t.runs[0]}
+const busy=t=>current(t)?.status==='Running';
+const paused=t=>current(t)?.status==='Stopped';
+const tabs=['Pipeline','YAML','Records','Runs'];
+function status(t){
+  if(busy(t))return 'Running · '+current(t).progress+'%';
+  if(paused(t))return 'Stopped';
+  if(current(t))return current(t).n===t.n?'Complete':'Edited draft';
+  return t.past.length?'Edited draft':'Draft';
+}
+function rail(){
+  const count=threads.filter(busy).length;
+  $('.status').innerHTML=`<span class="dot"></span>${count?count+' running':'Threads'}`;
+  $('#threads').innerHTML=threads.map((t,i)=>btn('thread'+i,`
+    <span class="${busy(t)?'running':''}">${icon(busy(t)?'Runs':'chat')}</span>
+    <span class="grow"><span class="ellipsis" style="display:block">${safe(t.title)}</span>
+    <small>${status(t)}</small></span>`,'thread'+(active===t?' active':''))).join('');
+}
+function comparison(n){return n===40?'Matches baseline':'Draft · '+(n<40?'+':'')+fmt(kept(n)-kept(40))+' rows vs. baseline'}
+function actions(){
+  const r=current();
+  $('#file').innerHTML=`${icon('file')}<b class="ellipsis">support.yaml</b><span class="soft wide">Draft</span><span class="grow"></span>${
+    busy(active)?btn('stop',icon('stop')+'Stop '+r.progress+'%'):btn('run',icon('play')+'Run draft','btn solid')}`;
+  $('.bottom').innerHTML=`<span class="grow ellipsis">${comparison(active.n)}</span>${btn('undo',icon('undo')+'Undo','')}`;
+  $('.bottom button').disabled=!active.past.length;
+  $('#title').innerHTML=`${avatar}<b class="grow ellipsis">${safe(active.title)}</b>${busy(active)?btn('stop','Stop','btn'):btn('new','＋ New','btn')}`;
+}
+function pipeline(n){
+  const stage=(type,name,info,count,note,color='',body='')=>`<div class="stage ${body?'selected':''}"><div class="row">
+    <span class="node ${color}">${icon(type)}</span><div class="grow"><b>${name}</b><small>${info}</small></div>
+    <div class="count">${count}<small>${note}</small></div></div>${body}</div>`;
+  return `<div class="metrics">
+    <div><span class="small">Input rows</span><strong>10,000</strong></div>
+    <div><span class="small">Kept rows</span><strong>${fmt(kept(n))}</strong></div>
+    <div><span class="small">Retention</span><strong class="good">${pct(n)}</strong></div></div>`+
+    stage('data','Load conversations','support.jsonl','10,000','rows')+
+    stage('dedup','Remove duplicates','Exact match','9,672','328 dropped','lavender')+
+    stage('filter','Filter by length','Response characters',fmt(kept(n)),fmt(9672-kept(n))+' dropped','',`
+    <div class="range"><div class="row"><label class="grow" for="num">Minimum length</label>
+    <span class="small" id="base" ${n===40?'hidden':''}><s>40</s> →</span>${numeric(n)}</div>
+    <div class="hist" aria-hidden="true">${bins.map((h,i)=>`<i style="height:${h}%;background:${i*2<n?'#e6ab89':'#47b695'}"></i>`).join('')}</div>
+    <input aria-label="Minimum length slider" type="range" min="1" max="64" value="${n}">
+    <div class="row small"><span style="color:#995130">Drop &lt; ${n}</span><span class="grow"></span><span class="good">Keep ≥ ${n} chars</span></div></div>`)+
+    stage('export','Export ChatML','Thread output',pct(n),'retained','sand');
+}
+// Update the preview without disturbing a drag, a focused spinner, or a pending click.
+function preview(n){
+  $('.bottom span').textContent=comparison(n);
+  if(active.tab!=='Pipeline')return;
+  const rows=fmt(kept(n)), retention=pct(n);
+  $('.metrics div:nth-child(2) strong').textContent=rows;
+  $('.metrics .good').textContent=retention;
+  $('.selected .count').firstChild.data=rows;
+  $('.selected .count small').textContent=fmt(9672-kept(n))+' dropped';
+  $('.stage:last-child .count').firstChild.data=retention;
+  $('#base').hidden=n===40;
+  if($('#num').valueAsNumber!==n)$('#num').value=n;
+  $('#num').setCustomValidity('');
+  const slider=$('input[type=range]');
+  if(slider.valueAsNumber!==n)slider.value=n;
+  $('.hist').childNodes.forEach((bar,i)=>bar.style.background=i*2<n?'#e6ab89':'#47b695');
+  $('.range .row.small span').textContent='Drop < '+n;
+  $('.range .good').textContent='Keep ≥ '+n+' chars';
+}
+function numeric(n){return `<input id="num" aria-label="Minimum length in characters" type="number" min="1" max="64" value="${n}">`}
+function yaml(n){
+  return `<div class="card"><h3>support.yaml</h3><div class="small">Edit the minimum from 1 to 64. Press Enter to apply.</div><pre>version: "2"
+pipeline:
+  - id: source
+    config:
+      type: seed_source
+      path: support.jsonl
+  - id: deduplicate
+    config:
+      type: exact
+  - id: length
+    config:
+      type: length
+      min_response_chars: ${numeric(n)}
+output:
+  format: chatml
+  path: output/thread-${threads.indexOf(active)+1}.jsonl</pre></div>`;
+}
+function records(n){
+  return '<div class="card"><h3>Sample replies</h3><small>Preview at '+n+' characters · '+fmt(kept(n))+' kept overall</small></div>'+
+    ['It’s fixed.','Please try again.','We refunded the charge.','You can reset your password in Settings.','I sent a shipping label to your account email.','Your replacement will arrive on Friday. You can track it using the link in your email.'].map((s,i)=>
+      `<div class="card"><div class="row"><code class="grow">#0${i+1} · ${s.length} chars</code><span class="soft ${s.length<n?'removed':''}">${s.length<n?'Dropped':'Kept'}</span></div><p>${s}</p>
+      <small>${(s.length<40)===(s.length<n)?'Same as baseline':s.length<n?'Newly dropped':'Restored by edit'}</small></div>`).join('');
+}
+function runs(){
+  return `<div class="card"><h3>Thread runs</h3><small>Each trial uses the draft at launch. Changes apply to the next run.</small></div>`+
+  (active.runs.length?active.runs.map(r=>`<div class="card" id="trial${r.id}"><div class="row"><b class="grow">Trial #${r.id}</b><span>${r.status} · ${r.progress}%</span></div>
+    <div class="track"><i style="width:${r.progress}%"></i></div><p>Minimum length · ${r.n} chars</p>
+    ${r.status==='Running'?btn('stop','Stop run'):r.status==='Complete'?`<b class="good">${pct(r.n)} retained</b> · ${fmt(kept(r.n))} rows`:btn('resume'+r.id,'Resume run')}</div>`).join(''):'<p class="card">Run this draft to start a trial.</p>');
+}
+function canvas(){
+  if(!$('.tabs').children.length)$('.tabs').innerHTML=tabs.map(k=>btn(k,icon(k)+k,'')).join('');
+  pressed('.tabs',active.tab);
+  $('#canvas').innerHTML=({Pipeline:pipeline,YAML:yaml,Records:records,Runs:runs})[active.tab](active.n);
+}
+const skills={optimize:'Set a 16-character minimum and preview',inspect:'Open sample replies',trial:'Launch the current draft'};
+function historyView(){
+  $('[data-act=skills]').setAttribute('aria-expanded',active.skills);
+  let el=$('#history');
+  el.innerHTML=(active.history||reply(help))+(active.skills?`<div class="card"><b>Skills</b>${Object.entries(skills).map(([k,v])=>btn('/'+k,'/'+k+'<small>'+v+'</small>','skill')).join('')}</div>`:'');
+  el.scrollTop=el.scrollHeight;
+}
+function render(){
+  rail();actions();canvas();historyView();
+  $('textarea').value=active.message;
+}
+function pressed(nav,action){
+  for(const button of $(nav).children){
+    const selected=button.dataset.act===action;
+    button.classList.toggle('active',selected);
+    button.setAttribute('aria-pressed',selected);
+  }
+}
+function phone(talk){
+  $('#layout').classList.toggle('talk',talk);
+  pressed('.mobile',talk?'talk':'work');
+}
+function menu(open=!$('#layout').classList.contains('open')){
+  $('#layout').classList.toggle('open',open);
+  $('.menu').setAttribute('aria-expanded',open);
+}
+function edit(n){
+  if(n===active.n)return;
+  active.past.push(active.n);
+  active.n=n;
+}
+function start(){
+  if(busy(active)){active.history+=reply('<p>A trial is already running in this thread. Use another thread to run in parallel.</p>');return}
+  run(active);
+  active.tab='Runs';
+}
+function stop(){
+  if(!busy(active))return;
+  current().status='Stopped';
+  active.history+=reply(tool('stop_run · #'+current().id)+'<p>Stopped. Resume from Runs.</p>');
+}
+const help='<p>Try “Set length to 24”, “Show records”, “Run draft” or “Stop run”. Open Skills for shortcuts. This demo only recognizes those tasks.</p>';
+function send(raw){
+  let msg=raw.trim();
+  if(!msg)return;
+  if(!active.history)active.title=msg.slice(0,45);
+  active.history+=user(msg);
+  active.skills=false;
+  const ask=msg.toLowerCase();
+  if(/^(stop|cancel)/.test(ask)){
+    if(busy(active))stop();else active.history+=reply('<p>No running trial here.</p>');
+  }else if(/^\/optimize$|^(set|change|lower|raise|try|length|minimum)/.test(ask)){
+    const match=ask.match(/\b\d+\b/g);
+    const n=ask==='/optimize'?16:Number(match?.at(-1));
+    if(!Number.isInteger(n)||n<1||n>64||/[-.]+\d/.test(ask)){
+      active.history+=reply('<p>Choose a whole number between 1 and 64. Try “Set length to 24”.</p>');
+    }else{
+      let from=active.n;
+      edit(n);
+      active.tab='Pipeline';
+      active.history+=n===from?reply('<p>Already set to '+n+' characters.</p>'):change(from,n);
+    }
+  }else if(/^(run|start|launch|\/trial)/.test(ask))start();
+  else if(/^(show records|inspect|\/inspect)/.test(ask)){
+    active.tab='Records';
+    active.history+=reply(tool('sample_records · 6 rows')+'<p>Open Records to see which replies pass the current filter.</p>'+btn('Records','View records'));
+  }else active.history+=reply(help);
+  render();
+}
+function select(t){
+  active=t;
+  menu(false);
+  render();
+  $('#canvas').scrollTop=0;
+}
+document.addEventListener('click',e=>{
+  const action=e.target.closest('[data-act]')?.dataset.act;
+  if(!action)return;
+  if(action==='menu')menu();
+  else if(action==='running'){
+    if(matchMedia('(max-width:1030px)').matches)menu();
+    else {
+      let list=threads.filter(busy);
+      if(!list.length){$('.thread.active').focus();return}
+      select(list[(list.indexOf(active)+1)%list.length]);
+      active.tab='Runs';canvas();
+    }
+  }else if(action==='talk'||action==='work')phone(action==='talk');
+  else if(action==='new'){
+    const t=make('New conversation',40);
+    threads.push(t);
+    select(t);
+    phone(true);
+    $('#threads').scrollTop=$('#threads').scrollHeight;
+    $('textarea').focus();
+  }else if(action.startsWith('thread'))select(threads[Number(action.slice(6))]);
+  else if(tabs.includes(action)){
+    active.tab=action;canvas();phone(false);$('#canvas').scrollTop=0;
+  }else if(action==='undo'&&active.past.length){
+    active.n=active.past.pop();
+    active.history+=reply(tool('undo · restored '+active.n+' chars'));
+    render();
+  }else if(action==='skills'){
+    active.skills=!active.skills;
+    historyView();
+  }else if(action.startsWith('/'))send(action);
+  else if(action==='run'){start();render();phone(false)}
+  else if(action==='stop'){stop();render()}
+  else if(action.startsWith('resume')){
+    const r=active.runs.find(r=>r.id===Number(action.slice(6)));
+    if(busy(active)){active.history+=reply('<p>Stop the active trial first.</p>');phone(true)}
+    else if(r?.status==='Stopped'){
+      active.runs.splice(active.runs.indexOf(r),1);
+      active.runs.unshift(r);
+      r.status='Running';active.history+=reply(tool('resume_run · #'+r.id));
+    }
+    render();
+  }
+});
+document.addEventListener('change',e=>{
+  if(!e.target.matches('#num,input[type=range]'))return;
+  const val=e.target.valueAsNumber;
+  if(!Number.isInteger(val)||val<1||val>64){
+    e.target.value=active.n;e.target.setCustomValidity('Enter a whole number from 1 to 64.');e.target.reportValidity();return;
+  }
+  edit(val);preview(val);
+  $('.bottom button').disabled=!active.past.length;
+  $('.thread.active small').textContent=status(active);
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='num')e.target.setCustomValidity('');
+  if(e.target.type==='range')preview(e.target.valueAsNumber);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    menu(false);
+    if(active.skills){active.skills=false;historyView();$('textarea').focus()}
+  }
+  if(e.key==='Enter'&&e.target.id==='num')e.target.blur();
+});
+$('textarea').oninput=e=>active.message=e.target.value;
+$('textarea').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#composer').requestSubmit()}};
+$('#composer').onsubmit=e=>{
+  e.preventDefault();
+  const msg=active.message;
+  if(!msg.trim())return;
+  active.message='';
+  send(msg);
+  $('textarea').focus();
+};
+$('.menu').innerHTML=icon('menu');
+$('[type=submit]').innerHTML=icon('send');
+$('textarea').placeholder='Try “Set length to 24” or “Run draft”';
+function fit(){
+  if(window.self===window.top){
+    $('#layout').style.height=Math.max(320,window.innerHeight-$('header').offsetHeight-$('.mobile').offsetHeight)+'px';
+  }
+  if(matchMedia('(min-width:1031px)').matches)menu(false);
+}
+window.addEventListener('resize',fit);
+menu(false);
+phone(false);
+fit();
+render();
+setInterval(()=>{
+  const working=threads.filter(busy);
+  for(const t of working){
+    const r=current(t);
+    r.progress=Math.min(100,r.progress+2);
+    const thread=$('[data-act=thread'+threads.indexOf(t)+']');
+    if(r.progress===100){
+      r.status='Complete';
+      const report=reply(tool('complete · #'+r.id)+'<p>'+pct(r.n)+' retained at '+r.n+' characters. '+fmt(kept(r.n))+' rows exported.</p>'+btn('Runs','View runs'));
+      t.history+=report;
+      thread.firstElementChild.className='';
+      thread.firstElementChild.innerHTML=icon('chat');
+      $('.status').lastChild.data=threads.some(busy)?threads.filter(busy).length+' running':'Threads';
+      if(t===active){
+        const log=$('#history');
+        if(active.skills)log.lastElementChild.insertAdjacentHTML('beforebegin',report);
+        else log.insertAdjacentHTML('beforeend',report);
+        log.scrollTop=log.scrollHeight;
+        actions();
+        if(active.tab==='Runs')canvas();
+      }
+    }else if(t===active){
+      $('#file button').lastChild.data='Stop '+r.progress+'%';
+      const card=$('#trial'+r.id);
+      if(card){
+        card.querySelector('.row span').textContent='Running · '+r.progress+'%';
+        card.querySelector('.track i').style.width=r.progress+'%';
+      }
+    }
+    thread.querySelector('small').textContent=status(t);
+  }
+},1300);
+</script>
+</body>
+</html>
