@@ -18,6 +18,38 @@ uv run arka --config examples/01-minimal.yaml --run-id quickstart
 
 Artifacts land in `runs/quickstart/` and the final dataset at the configured output path. Use `--dry-run` to preview stages without running.
 
+## Arka Studio
+
+Open a local workspace for the configs and runs in one project folder.
+
+```sh
+uv run arka view --project examples
+```
+
+In **Configurations**, select `00-local-chat.yaml`. Choose **Validate** or **Dry run** to check the input and preview the stages. Choose **Run pipeline** to process the included chat without an API key. Open **Console** to follow the run or interrupt it. To resume, select the original config, enter the same run ID and select **Resume from checkpoints**.
+
+In **Runs**, select a run and a stage. Search kept or dropped records by text or ID. Open a record to see its conversation or PDF text, scores, source and stage history. **Compare** shows changed settings, stage counts and differences between the final records of two completed runs. Version 2 plans also track input file hashes.
+
+Use **New config** to start with a local deduplication pipeline. Select **Load seed data** to set the input path. Select the deduplication step, choose **Add stage**, search for **length** and set the minimum response length. Drag stages or use the move buttons to change their order. Select the export step to choose the format and path.
+
+### Try a change
+
+Choose **Run draft** to test unsaved settings. The run uses a snapshot of the editor contents. Return to **Configurations** in the same tab to keep editing. Save your work before refreshing the browser. Give each experiment a separate output path if you want to keep both exports.
+
+Use **YAML** to review changes. **Save** (Ctrl+S or Cmd+S) updates the open file after confirmation. Studio checks whether the file changed on disk first. **Save as** creates a separate file. Validation, previews and draft runs leave the original YAML untouched.
+
+The CLI also reads YAML from standard input with `--config -`. Relative paths then start in the current directory.
+
+### Preview a stage
+
+Select a filter or deduplication step. Under **Stage preview**, choose a saved run and the stage that produced your input. Change a setting to see which examples the step would keep or drop. **Changed** shows records that switch groups. The length filter charts instructions and responses separately. Other previews show rejection reasons. Expand a record for details.
+
+Studio tests the first 500 saved rows at most. It reruns only the selected step in a temporary folder. Upstream edits have no effect until you run the pipeline again. When a version 2 plan matches the stage ID, type and preceding stage ID, Studio compares both sets of settings on the same rows. Otherwise it compares against the unfiltered input.
+
+Previews support length, canary, repetition, sentence variance, heuristic language detection and exact and near deduplication. Near deduplication previews allow up to 1,024 hashes and 1,024 bands. No preview calls a model provider.
+
+Studio listens on loopback. Keep the printed link private. Anyone with the link and local access can read project data and run configs with your account's permissions. Use trusted configs only. Runs can write outside the project and call paid providers. Use `--no-open` to print the link without opening a browser.
+
 ## How It Works
 
 ```mermaid

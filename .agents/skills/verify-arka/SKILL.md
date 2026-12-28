@@ -55,6 +55,9 @@ These checks cover changed config hashes, one file hash per seed input, canaries
 in optional conversation fields, and original input counts in resumed reports.
 Run path tests reject invalid identifiers and symlinks outside the runs directory.
 
+For Studio or standard input changes, also follow the [draft, offline preview and comparison recipe](features/studio.md). Use a fresh project. It checks the installed server, HTTP access controls, interruption and draft execution in addition to the visual workflow.
+The default workflows do not start the browser server.
+
 Run optional checks only when relevant:
 
 ```sh

@@ -116,6 +116,8 @@ def _print_summary(
 def _load_config(config_path: Path) -> ResolvedConfig:
     """Load config and print clean error messages for config issues instead of Python tracebacks."""
     try:
+        if config_path == Path("-"):
+            return ConfigLoader().load_text(sys.stdin.read())
         return ConfigLoader().load(config_path)
     except FileNotFoundError:
         click.secho(
@@ -240,7 +242,7 @@ def _run_pipeline(
     "--config",
     default="config.yaml",
     show_default=True,
-    help="Path to the YAML configuration file",
+    help="Path to the YAML configuration file, or - to read stdin",
 )
 @click.option(
     "--run-id",
@@ -277,10 +279,10 @@ def cli(
     validate_config: bool,
     list_stages: bool,
 ) -> None:
-    """Arka: A config-driven synthetic data generation framework."""
+    """Run a pipeline. Use arka view to open the local experiment workspace."""
     start_time = time.time()
-    config_path = Path(config).expanduser().resolve()
-    project_root = config_path.parent
+    config_path = Path("-") if config == "-" else Path(config).expanduser().resolve()
+    project_root = Path.cwd() if config == "-" else config_path.parent
 
     loaded_config = _load_config(config_path)
 
@@ -412,6 +414,12 @@ def train_scorer(
 
 
 def main(argv: Sequence[str] | None = None) -> None:
+    args = list(argv) if argv is not None else sys.argv[1:]
+    if args[:1] == ["view"]:
+        from arka.studio import view
+
+        view.main(args=args[1:], prog_name="arka view")
+        return
     try:
         cli.main(args=list(argv) if argv is not None else None, standalone_mode=False)
     except click.exceptions.Exit as e:

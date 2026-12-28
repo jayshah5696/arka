@@ -35,12 +35,13 @@ class ConfigValidationError(ValueError):
 
 class ConfigLoader:
     def load(self, path: Path) -> ResolvedConfig:
-        raw_text = path.read_text()
+        return self.load_text(path.read_text(), str(path))
 
+    def load_text(self, raw_text: str, name: str = "<stdin>") -> ResolvedConfig:
         try:
             # DX: Use a named StringIO to give the yaml parser a filename for better line hints
             stream = io.StringIO(raw_text)
-            stream.name = str(path)
+            stream.name = name
             data = self._resolve_values(
                 yaml.load(stream, Loader=_ConfigYAMLLoader) or {}
             )

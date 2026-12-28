@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Arka Studio</title
+  ><link rel="stylesheet" href="/studio.css" />
+  <link rel="stylesheet" href="/builder.css" />
+  <body>
+    <aside>
+      <strong
+        ><svg
+          width="27"
+          height="27"
+          viewBox="0 0 28 28"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+        >
+          <path d="M2 24 14 3l12 21H12l5-9" /></svg
+        >arka <small>Studio</small></strong
+      >
+      <nav>
+        <button id="runs">Runs</button><button id="compare">Compare</button
+        ><button id="configs">Configurations</button
+        ><button id="live">Console</button>
+      </nav>
+      <footer>Local project<code id="root"></code></footer>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <small id="context"></small>
+          <h1></h1>
+        </div>
+        <button id="create" class="primary">+ New config</button>
+      </header>
+      <div role="alert" hidden></div>
+      <section></section>
+    </main>
+    <script src="/forms.js"></script>
+    <script src="/preview.js"></script>
+    <script src="/builder.js"></script>
+    <script src="/studio.js"></script>
+  </body>
+</html>
