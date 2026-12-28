@@ -16,6 +16,7 @@ dependencies = [
     "pydantic>=2.12.5",
     "pypdf>=6.9.2",
     "pyyaml>=6.0.3",
+    "ruamel-yaml>=0.18,<0.20",
     "scikit-learn>=1.9.1",
     "tenacity>=9.1.4",
 ]

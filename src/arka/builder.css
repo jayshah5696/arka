@@ -1,0 +1,37 @@
+.settings details {
+  padding: 10px 0 10px 12px;
+  border-left: 2px solid #dce8e2;
+}
+.settings summary {
+  margin-bottom: 7px;
+  color: #1a6353;
+}
+.settings .row {
+  gap: 6px;
+}
+.settings .row input {
+  flex: 1;
+  min-width: 130px;
+}
+.settings .row button {
+  padding: 7px 9px;
+  font-size: 13px;
+}
+.settings input,
+.settings select {
+  width: 100%;
+}
+.settings textarea {
+  min-height: 90px;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.settings div > p {
+  font-size: 13px;
+}
+.settings :invalid {
+  border-color: #b6412b;
+}
+#saved {
+  color: #526662;
+}

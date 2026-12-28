@@ -265,9 +265,9 @@ class ExactDedupConfig(StrictModel):
 
 class NearDedupConfig(StrictModel):
     type: Literal["near"] = "near"
-    shingle_size: int = 5
-    num_hashes: int = 128
-    lsh_bands: int = 16
+    shingle_size: int = Field(default=5, ge=1)
+    num_hashes: int = Field(default=128, ge=1)
+    lsh_bands: int = Field(default=16, ge=1)
     jaccard_threshold: float = 0.7
 
 

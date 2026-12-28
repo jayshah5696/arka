@@ -2081,16 +2081,19 @@
         },
         "shingle_size": {
           "default": 5,
+          "minimum": 1,
           "title": "Shingle Size",
           "type": "integer"
         },
         "num_hashes": {
           "default": 128,
+          "minimum": 1,
           "title": "Num Hashes",
           "type": "integer"
         },
         "lsh_bands": {
           "default": 16,
+          "minimum": 1,
           "title": "Lsh Bands",
           "type": "integer"
         },
